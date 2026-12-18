@@ -1,0 +1,26 @@
+{
+    "name": "kjpay/demo-php",
+    "description": "KJPay merchant OpenAPI demo SDK (RSA2 + AES-256-GCM envelope)",
+    "type": "library",
+    "license": "MIT",
+    "require": {
+        "php": ">=8.1",
+        "phpseclib/phpseclib": "^3.0"
+    },
+    "require-dev": {
+        "phpunit/phpunit": "^10.5"
+    },
+    "autoload": {
+        "psr-4": {
+            "Kjpay\\Demo\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Kjpay\\Demo\\Tests\\": "tests/"
+        }
+    },
+    "scripts": {
+        "test": "phpunit"
+    }
+}

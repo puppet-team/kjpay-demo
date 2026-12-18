@@ -1,0 +1,4 @@
+/vendor/
+/.phpunit.cache/
+kjpay-demo.ini
+composer.lock
