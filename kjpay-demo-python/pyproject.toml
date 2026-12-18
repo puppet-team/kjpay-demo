@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kjpay-demo"
+version = "1.0.0"
+description = "KJPay 商户 OpenAPI（RSA2 + AES）Python Demo SDK"
+readme = "README.md"
+requires-python = ">=3.9"
+dependencies = [
+    "cryptography>=41.0.0",
+    "httpx>=0.27.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.0.0"]
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["kjpay_demo*"]
+
+[tool.setuptools.package-data]
+kjpay_demo = ["resources/**"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
