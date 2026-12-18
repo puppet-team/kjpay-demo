@@ -20,7 +20,7 @@ class DemoConfigTest {
         DemoConfig config = DemoConfig.load();
 
         assertEquals("http://127.0.0.1:9000", config.gatewayUrl());
-        assertEquals("M20240001", config.merchantNo());
+        assertEquals("KJ1796793578957856", config.merchantNo());
         assertEquals("1", config.keyVersion());
         assertEquals(Duration.ofSeconds(10), config.connectTimeout());
         assertEquals(Duration.ofSeconds(30), config.readTimeout());
@@ -32,7 +32,7 @@ class DemoConfigTest {
     void certInConfigDirectoryLoadsUsableKeys() throws Exception {
         EnvelopeCrypto crypto = DemoConfig.load().newCrypto();
         assertNotNull(crypto);
-        assertEquals("M20240001", crypto.merchantNo());
+        assertEquals("KJ1796793578957856", crypto.merchantNo());
         // 信封能签出来即说明两把密钥都读到了
         assertTrue(crypto.seal("{\"merchantOrderNo\":\"M1\"}").containsKey("sign"));
     }

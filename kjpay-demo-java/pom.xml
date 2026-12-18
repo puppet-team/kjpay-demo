@@ -14,7 +14,7 @@
     <packaging>jar</packaging>
 
     <name>kjpay-demo-java</name>
-    <description>KJPay 网关 API 商户侧 Java 联调 Demo（印尼代收/代付，RSA2 + AES-256-GCM 信封）</description>
+    <description>KJPay 网关 API 商户侧 Java 联调 Demo（印尼代收/代付 + 全球付款 OpenAPI，RSA2 + AES-256-GCM 信封）</description>
 
     <dependencies>
         <!-- 仅用 Jackson 处理 JSON，加解密与 HTTP 全部走 JDK -->
@@ -34,6 +34,10 @@
     <build>
         <finalName>kjpay-demo-java</finalName>
         <plugins>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+            </plugin>
             <plugin>
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-jar-plugin</artifactId>

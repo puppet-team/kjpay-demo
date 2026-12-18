@@ -42,8 +42,9 @@ class IdnCollectApiTest {
         assertEquals(20000L, plain.get("amount"));
         assertEquals(IdnCollectParam.MODE_CHECKOUT, plain.get("mode"));
         assertTrue(((String) plain.get("notifyUrl")).startsWith("https://"), "notifyUrl 必须公网 https");
-        // CHECKOUT 不需要 method，空字段不进明文
-        assertFalse(param.plainJson().contains("\"method\""));
+        // 演示 CHECKOUT 样例带 method=BCA（联调常用）；空 method 才会从 plainJson 剔除
+        assertEquals("BCA", plain.get("method"));
+        assertTrue(param.plainJson().contains("\"method\""));
     }
 
     @Test
