@@ -65,9 +65,17 @@ java -cp $JAR com.kjpay.demo.main.IdnCollectFlowMain         [orderNo]     # 代
 java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain seal '<业务JSON>'        # 只生成信封报文，可贴给 curl/Apifox
 java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain open  <信封JSON|文件>     # 解响应信封并验签
 java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain raw   <path> '<业务JSON>' # 任意网关路径
+
+# 全球付款 OpenAPI（RSA 信封，路径 /api/rsa/openapi/v1/**）
+java -cp $JAR com.kjpay.demo.main.openapi.OpenApiAccountsQueryMain
+java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutQuoteMain  <beneficiaryId> [amount] [buyCurrency]
+java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutCreateMain <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]
+java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutQueryMain  <orderNo>
+java -cp $JAR com.kjpay.demo.main.openapi.OpenApiNotifyVerifyMain <secret> <timestamp> '<body>' <signHex>
 ```
 
 运行前需本地网关可达（默认 `http://127.0.0.1:9000`），且商户号已在网关配置公钥、来源 IP 在白名单内。
+契约见仓库根目录 [docs/openapi-merchant.md](../docs/openapi-merchant.md)。
 
 ## 代码里怎么调用
 
@@ -83,6 +91,9 @@ String bizJson = new IdnCollectApi(client)                   // 方法模块
                 .method("BCA")
                 .notifyUrl("https://your.host/idn/notify")
                 .build());
+
+// 全球付款 OpenAPI
+String accounts = new OpenApiClient(client).accountsQuery();
 ```
 
 ## 配置与环境变量
