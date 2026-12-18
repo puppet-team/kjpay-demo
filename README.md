@@ -1,23 +1,34 @@
-# kjpay-demo · 联调演示工程（聚合父 POM）
+# kjpay-demo · 商户侧联调 SDK / Demo
 
-本仓库演示商户侧如何调用 **kjpay-gateway-api**，只做联调演示，不被业务服务依赖。
+演示商户如何调用 **kjpay-gateway-api**（信封加解密）及 **全球付款 OpenAPI**。只做联调演示，不被业务服务依赖。
 
 ```
-kjpay-demo/                     # packaging=pom，聚合模块与统一版本管理
-└── kjpay-demo-java/            # Java 商户侧 Demo（信封加解密 + 四个印尼收单接口）
+kjpay-demo/
+├── docs/openapi-merchant.md   # OpenAPI 契约（路径/信封/上传头签/通知 HMAC）
+├── kjpay-demo-java/           # Java 17 SDK + Demo（印尼收单 + 全球付款 OpenAPI）
+├── kjpay-demo-php/            # PHP 8 SDK + Demo
+├── kjpay-demo-go/             # Go SDK + Demo
+└── kjpay-demo-python/         # Python SDK + Demo
 ```
-
-## 子模块
 
 | 模块 | 语言 | 说明 |
 |------|------|------|
-| [kjpay-demo-java](kjpay-demo-java/README.md) | Java 17 | RSA2 + AES-256-GCM 信封的商户侧调用示例，一个接口一个启动类与测试类 |
+| [kjpay-demo-java](kjpay-demo-java/README.md) | Java 17 | RSA2 + AES-256-GCM；Maven 聚合构建 |
+| [kjpay-demo-php](kjpay-demo-php/README.md) | PHP 8.1+ | Composer 包 |
+| [kjpay-demo-go](kjpay-demo-go/README.md) | Go 1.21+ | Go module |
+| [kjpay-demo-python](kjpay-demo-python/README.md) | Python 3.10+ | pip / pyproject |
 
-新增其他语言或形态的 Demo（如 Python、PHP、Postman）时，在本目录平级加子模块并在父 POM 的 `<modules>` 中登记。
+各语言均实现：JSON 信封请求/响应、OpenAPI 业务方法、文件上传头签名、出款通知 HMAC 验签。算法细节见 [docs/openapi-merchant.md](docs/openapi-merchant.md)。
 
-## 构建
+## 分支
+
+开发分支与其它 kjpay 仓库对齐：`dev_20261215`。
+
+## 构建（Java）
 
 ```bash
-mvn clean package          # 构建全部子模块（离线用例随 package 执行）
+mvn clean package
 mvn -pl kjpay-demo-java test
 ```
+
+PHP / Go / Python 见各自模块 README。
