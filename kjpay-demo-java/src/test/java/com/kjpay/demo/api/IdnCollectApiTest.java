@@ -5,7 +5,6 @@ import com.kjpay.demo.crypto.EnvelopeCrypto;
 import com.kjpay.demo.method.IdnCollectApi;
 import com.kjpay.demo.param.IdnCollectParam;
 import com.kjpay.demo.transport.GatewayClient;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -23,15 +22,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 用 {@code mvn test -DenableGateway=true} 打开。</p>
  */
 class IdnCollectApiTest {
-
-    private static DemoConfig config;
-    private static GatewayClient client;
-
-    @BeforeAll
-    static void setUp() throws Exception {
-        config = DemoConfig.load();
-        client = new GatewayClient(config, config.newCrypto());
-    }
 
     @Test
     void checkoutParamCarriesRequiredPlainFields() throws Exception {
@@ -76,6 +66,7 @@ class IdnCollectApiTest {
 
     @Test
     void sealedEnvelopeHasAllGatewayRequiredFields() throws Exception {
+        DemoConfig config = DemoConfig.load("kjpay-demo-url-slash.properties");
         EnvelopeCrypto crypto = config.newCrypto();
         Map<String, Object> envelope = crypto.seal(IdnCollectParam.checkout("M20261210005").plainJson());
 
@@ -90,6 +81,8 @@ class IdnCollectApiTest {
     @Test
     @EnabledIfSystemProperty(named = "enableGateway", matches = "true")
     void collectOrderThroughGateway() throws Exception {
+        DemoConfig config = DemoConfig.load();
+        GatewayClient client = new GatewayClient(config, config.newCrypto());
         String orderNo = "M" + System.currentTimeMillis();
         String bizJson = new IdnCollectApi(client).executeCheckout(orderNo);
         System.out.println("代收下单结果 " + orderNo + ": " + bizJson);

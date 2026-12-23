@@ -43,10 +43,33 @@ src/main/java/com/kjpay/demo/
 ```
 src/main/resources/
 ├── kjpay-demo.properties       # 配置目录：网关地址、商户号、密钥位置、超时
-└── cert/                       # 配置目录下的证书（演示密钥）
-    ├── platform-rsa-public.pem # 平台公钥：加密请求信封、验响应签名
-    └── merchant-rsa-private.pem# 商户私钥：请求加签、解响应信封
+└── cert/
+    └── platform-rsa-public.pem # 平台公钥用于加密请求信封、验证响应签名
+
+~/.kjpay/kjpay-demo-java/<商户号>/
+├── merchant-rsa-private.pem    # 商户私钥用于签名请求、解密响应
+└── merchant-rsa-public.pem     # 商户公钥供管理系统配置
 ```
+
+## 商户密钥
+
+已有密钥时，直接使用对应的商户公钥。首次联调可用以下命令生成 RSA 密钥对。
+将 `<商户号>` 替换为当前商户号。目录已存在时命令会停止，避免覆盖原有密钥。
+
+```bash
+(
+  set -e
+  umask 077
+  dir="$HOME/.kjpay/kjpay-demo-java/<商户号>"
+  mkdir -p "$HOME/.kjpay/kjpay-demo-java"
+  mkdir "$dir"
+  openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out "$dir/merchant-rsa-private.pem"
+  openssl pkey -in "$dir/merchant-rsa-private.pem" -pubout -out "$dir/merchant-rsa-public.pem"
+  cat "$dir/merchant-rsa-public.pem"
+)
+```
+
+在管理系统「商户 API 配置 → OpenAPI 网关公钥」选择对应商户和 `RSA2`，将包含首尾标记的完整公钥粘贴到「商户公钥 PEM」，启用并保存。保存前确认没有其他客户端依赖旧公钥。保存后核对服务端显示的密钥版本，必要时用 `KJPAY_KEY_VERSION` 指定。
 
 ## 运行
 
@@ -74,7 +97,7 @@ java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutQueryMain  <orderNo>
 java -cp $JAR com.kjpay.demo.main.openapi.OpenApiNotifyVerifyMain <secret> <timestamp> '<body>' <signHex>
 ```
 
-运行前需本地网关可达（默认 `http://127.0.0.1:9000`），且商户号已在网关配置公钥、来源 IP 在白名单内。
+联网前请核对当前网关地址、商户号和来源 IP 白名单。下单示例会发送真实请求，离线检查可用 `EnvelopeToolMain seal`。
 契约见仓库根目录 [docs/openapi-merchant.md](../docs/openapi-merchant.md)。
 
 ## 代码里怎么调用
@@ -101,18 +124,18 @@ String accounts = new OpenApiClient(client).accountsQuery();
 配置文件 `src/main/resources/kjpay-demo.properties` 提供默认值，同名环境变量优先；
 也可以用 `-Dkjpay.demo.config=/etc/kjpay/kjpay-demo.properties` 指向工程外的配置文件。
 
-| 配置项 | 环境变量 | 默认值 |
+| 配置项 | 环境变量 | 配置文件未指定时的默认值 |
 |--------|----------|--------|
 | `kjpay.gateway.url` | `KJPAY_GATEWAY_URL` | `http://127.0.0.1:9000` |
 | `kjpay.merchant.no` | `KJPAY_MERCHANT_NO` | `M20240001` |
 | `kjpay.merchant.key-version` | `KJPAY_KEY_VERSION` | `1` |
 | `kjpay.cert.platform-public-key` | `KJPAY_PLATFORM_PUBLIC_PEM` | `cert/platform-rsa-public.pem` |
-| `kjpay.cert.merchant-private-key` | `KJPAY_MERCHANT_PRIVATE_PEM` | `cert/merchant-rsa-private.pem` |
+| `kjpay.cert.merchant-private-key` | `KJPAY_MERCHANT_PRIVATE_PEM` | `~/.kjpay/kjpay-demo-java/<商户号>/merchant-rsa-private.pem` |
 | `kjpay.http.connect-timeout-ms` | — | `10000` |
 | `kjpay.http.read-timeout-ms` | — | `30000` |
 
 证书位置既支持 classpath 相对路径（配置目录内），也支持绝对文件路径。
-`cert/` 下是网关演示密钥（与网关仓库 demo-keys 成对）；**正式商户私钥请放到工程外目录，用环境变量指过去，不要提交进仓库**。
+测试样例私钥只在 `src/test/resources` 中使用。商户私钥请保存在工程外，使用 PKCS#8 PEM 格式。不要上传私钥或将其放入 JAR。
 
 ## 测试
 

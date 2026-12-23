@@ -4,7 +4,6 @@ import com.kjpay.demo.config.DemoConfig;
 import com.kjpay.demo.method.IdnCollectQueryApi;
 import com.kjpay.demo.param.IdnQueryParam;
 import com.kjpay.demo.transport.GatewayClient;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -19,14 +18,6 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * 查单只查本商户订单，不会重新向通道下单。
  */
 class IdnCollectQueryApiTest {
-
-    private static GatewayClient client;
-
-    @BeforeAll
-    static void setUp() throws Exception {
-        DemoConfig config = DemoConfig.load();
-        client = new GatewayClient(config, config.newCrypto());
-    }
 
     @Test
     void queryPlainOnlyCarriesMerchantOrderNo() throws Exception {
@@ -50,6 +41,8 @@ class IdnCollectQueryApiTest {
     @Test
     @EnabledIfSystemProperty(named = "enableGateway", matches = "true")
     void queryOrderThroughGateway() throws Exception {
+        DemoConfig config = DemoConfig.load();
+        GatewayClient client = new GatewayClient(config, config.newCrypto());
         String orderNo = System.getProperty("merchantOrderNo");
         assertFalse(orderNo == null || orderNo.isBlank(), "联调用例需要 -DmerchantOrderNo=<订单号>");
         System.out.println("代收查单结果 " + orderNo + ": " + new IdnCollectQueryApi(client).execute(orderNo));

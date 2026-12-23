@@ -3,3 +3,4 @@ target/
 .idea/
 *.iml
 .vscode/
+/kjpay-demo-java/src/main/resources/cert/*private*.pem

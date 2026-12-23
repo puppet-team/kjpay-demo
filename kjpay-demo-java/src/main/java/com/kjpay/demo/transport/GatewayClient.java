@@ -66,6 +66,6 @@ public final class GatewayClient {
     }
 
     private static String abbreviate(String json) {
-        return json.length() <= 400 ? json : json.substring(0, 400) + "...(" + json.length() + " chars)";
+        return json;
     }
 }
