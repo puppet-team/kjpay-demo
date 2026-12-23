@@ -106,7 +106,7 @@ final class EnvelopeCrypto
             $compact[$name] = $value;
         }
 
-        return self::toJson($compact);
+        return self::toJson((object) $compact);
     }
 
     private static function prettyJson(string $json): string

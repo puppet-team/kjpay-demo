@@ -1,27 +1,15 @@
 package com.kjpay.demo.main.openapi;
 
-import com.kjpay.demo.config.DemoConfig;
-import com.kjpay.demo.method.openapi.OpenApiClient;
-import com.kjpay.demo.transport.GatewayClient;
-
-/** 启动类：OpenAPI 出款查单。用法: OpenApiPayoutQueryMain &lt;orderNo&gt; */
+/** 按平台订单号查询出款详情。 */
 public final class OpenApiPayoutQueryMain {
 
-    public static void main(String[] args) {
-        if (args.length < 1) {
-            System.err.println("用法: OpenApiPayoutQueryMain <orderNo>");
-            System.exit(2);
-        }
-        try {
-            DemoConfig config = DemoConfig.load();
-            GatewayClient client = new GatewayClient(config, config.newCrypto());
-            System.out.println(new OpenApiClient(client).payoutsQueryByOrderNo(args[0], true));
-        } catch (Exception e) {
-            System.err.println("OpenAPI 出款查单失败: " + e.getMessage());
-            System.exit(1);
-        }
+    public static void main(String[] ignored) {
+        // 使用下单返回的 data.orderNo，不能填商户幂等键或渠道流水号。
+        String orderNo = "PYebd6106afbb643da839ba1e44935fa23";
+        boolean sync = true; // true 尝试同步渠道状态，false 仅查询平台记录
+
+        DemoSupport.run(() -> DemoSupport.client().payoutsQueryByOrderNo(orderNo, sync));
     }
 
-    private OpenApiPayoutQueryMain() {
-    }
+    private OpenApiPayoutQueryMain() {}
 }

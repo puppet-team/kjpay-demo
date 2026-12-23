@@ -1,6 +1,8 @@
 # kjpay-demo-java · 网关 API 商户侧 Java Demo
 
-演示商户如何调用 **kjpay-gateway-api** 的印尼代收/代付接口（接口定义见
+全球付款的 10 个接口和 12 个调用示例见[联调指南](../docs/openapi-examples.md)。
+
+本模块还演示商户如何调用 **kjpay-gateway-api** 的印尼代收/代付接口（接口定义见
 [kjpay-idn.openapi.yaml](../../kjpay-gateway-api/doc/apifox/kjpay-idn.openapi.yaml)）：
 业务明文 JSON 按网关约定包成 **RSA2 + AES-256-GCM 信封**发送，再把响应信封验签解密回业务 JSON。
 
@@ -27,11 +29,13 @@ src/main/java/com/kjpay/demo/
 │   ├── IdnPayoutParam.java     # 代付下单 IdnPayoutPlain
 │   └── IdnQueryParam.java      # 查单 IdnQueryPlain
 ├── method/                     # 方法模块（一个接口一个类）
+│   ├── openapi/               # 全球付款 SDK 和文件上传
 │   ├── IdnCollectApi.java      # POST /api/rsa/idn/collect
 │   ├── IdnCollectQueryApi.java # POST /api/rsa/idn/collect/query
 │   ├── IdnPayoutApi.java       # POST /api/rsa/idn/payout
 │   └── IdnPayoutQueryApi.java  # POST /api/rsa/idn/payout/query
 └── main/                       # 启动类（一个接口一个可执行入口）
+    ├── openapi/               # 全球付款示例
     ├── IdnCollectMain.java
     ├── IdnCollectQueryMain.java
     ├── IdnPayoutMain.java
@@ -71,34 +75,52 @@ src/main/resources/
 
 在管理系统「商户 API 配置 → OpenAPI 网关公钥」选择对应商户和 `RSA2`，将包含首尾标记的完整公钥粘贴到「商户公钥 PEM」，启用并保存。保存前确认没有其他客户端依赖旧公钥。保存后核对服务端显示的密钥版本，必要时用 `KJPAY_KEY_VERSION` 指定。
 
-## 运行
+## 在 IDEA 中运行
+
+1. 配置测试商户的网关、商户号和密钥，见下方配置说明。私钥留在仓库外。
+2. 打开对应的启动类，按中文注释修改请求前的变量或 `request.put(...)`。所有 Java 示例都忽略命令行参数，IDEA 的 Program arguments 留空。
+3. 直接运行该类的 `main` 方法。成功时查看解密后的业务响应，先核对 `code`，再取 `data` 中的结果。
+
+**请先核对网关环境。** 创建、更新、上传和下单会发送实际请求，出款可能冻结资金。只想离线查看请求信封时，可用 `EnvelopeToolMain` 的默认 `seal` 模式。
+
+## 全球付款 OpenAPI
+
+[示例源码目录](src/main/java/com/kjpay/demo/main/openapi)中的每个启动类都可独立运行。业务顺序和返回字段见[全球付款联调指南](../docs/openapi-examples.md)。
+
+| 启动类 | 请求前的设置 |
+|---|---|
+| `OpenApiAccountsQueryMain` | 无业务参数，按商户身份查询账户 |
+| `OpenApiBanksQueryMain` | 收款人类型、收款币种 |
+| `OpenApiBeneficiaryRequiredDetailsMain` | 收款人类型、币种、两个国家代码以及可选的银行编号 |
+| `OpenApiBeneficiaryCreateMain` | 在 [BeneficiaryProfile.company()](src/main/java/com/kjpay/demo/main/openapi/BeneficiaryProfile.java) 填写企业资料和银行明细 |
+| `OpenApiBeneficiaryQueryMain` | 填写创建返回的 `sid`，查看审核状态 |
+| `OpenApiBeneficiaryListMain` | 页码从 0 开始，设置每页条数和收付款人类型 |
+| `OpenApiBeneficiaryUpdateMain` | 填写 `sid` 和完整资料，再覆盖需要修改的字段 |
+| `OpenApiFileUploadMain` | 指定文件路径，默认读取工作目录的 `proof.pdf` |
+| `OpenApiPayoutQuoteMain` | 填写已审核收款人的 `sid`、金额、币种和计价方式 |
+| `OpenApiPayoutCreateMain` | 核对询价参数，填写完整账号、用途、幂等键等，按需设置 `tradePic`、`feeAccountId` |
+| `OpenApiPayoutQueryMain` | 下单返回的 `orderNo` 和是否同步渠道状态的 `sync` |
+| `OpenApiPayoutListMain` | 页码、每页条数、状态筛选条件 |
+| `OpenApiNotifyVerifyMain` | 本地验签，内置一组虚构的通知密钥、时间戳、原文和签名 |
+
+Java 出款示例中的 `idempotencyKey` 是固定示例值。每笔新付款需要使用新键，超时重试同一笔时保留原键和业务参数。印尼代收、代付示例同样需要为新订单修改 `merchantOrderNo`，查单时填写原订单号。
+
+## 命令行运行
+
+在 `kjpay-demo-java` 目录执行。修改源码后重新打包，运行时只指定类名。
 
 ```bash
 mvn package
-JAR=kjpay-demo-java/target/kjpay-demo-java.jar
-
-# 一个接口一个启动类
-java -cp $JAR com.kjpay.demo.main.IdnCollectMain               [orderNo]   # 印尼代收下单（CHECKOUT, 20000 IDR）
-java -cp $JAR com.kjpay.demo.main.IdnCollectQueryMain      <orderNo>       # 印尼代收查单
-java -cp $JAR com.kjpay.demo.main.IdnPayoutMain              [orderNo]     # 印尼代付下单（BCA, 10000 IDR）
-java -cp $JAR com.kjpay.demo.main.IdnPayoutQueryMain       <orderNo>       # 印尼代付查单
-java -cp $JAR com.kjpay.demo.main.IdnCollectFlowMain         [orderNo]     # 代收下单 → 自动查单
-
-# 报文调试（不封装业务接口）
-java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain seal '<业务JSON>'        # 只生成信封报文，可贴给 curl/Apifox
-java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain open  <信封JSON|文件>     # 解响应信封并验签
-java -cp $JAR com.kjpay.demo.main.EnvelopeToolMain raw   <path> '<业务JSON>' # 任意网关路径
-
-# 全球付款 OpenAPI（RSA 信封，路径 /api/rsa/openapi/v1/**）
-java -cp $JAR com.kjpay.demo.main.openapi.OpenApiAccountsQueryMain
-java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutQuoteMain  <beneficiaryId> [amount] [buyCurrency]
-java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutCreateMain <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]
-java -cp $JAR com.kjpay.demo.main.openapi.OpenApiPayoutQueryMain  <orderNo>
-java -cp $JAR com.kjpay.demo.main.openapi.OpenApiNotifyVerifyMain <secret> <timestamp> '<body>' <signHex>
+JAR=target/kjpay-demo-java.jar
+java -cp "$JAR" com.kjpay.demo.main.openapi.OpenApiNotifyVerifyMain
+# 配好测试网关后，按需执行单个示例
+# java -cp "$JAR" com.kjpay.demo.main.openapi.OpenApiBanksQueryMain
+# java -cp "$JAR" com.kjpay.demo.main.openapi.OpenApiPayoutQueryMain
 ```
 
-联网前请核对当前网关地址、商户号和来源 IP 白名单。下单示例会发送真实请求，离线检查可用 `EnvelopeToolMain seal`。
-契约见仓库根目录 [docs/openapi-merchant.md](../docs/openapi-merchant.md)。
+印尼示例在 [main 目录](src/main/java/com/kjpay/demo/main)。`IdnCollectMain` 和 `IdnCollectFlowMain` 共用 `IdnCollectMain.checkout()` 的收银台资料。代付请修改 `IdnPayoutMain` 中的银行及收款人字段。两类下单均需替换示例回调地址。
+
+报文调试时，在 `EnvelopeToolMain` 中设置 `command`、`path`、`json` 或文件路径 `file`。`seal` 在本地组装信封，`open` 解密响应，`raw` 会发送请求。
 
 ## 代码里怎么调用
 

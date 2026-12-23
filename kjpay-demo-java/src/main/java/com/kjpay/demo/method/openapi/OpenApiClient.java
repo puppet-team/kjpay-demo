@@ -57,7 +57,10 @@ public final class OpenApiClient {
         body.put("page", page);
         body.put("size", size);
         if (beneficiaryType != null && !beneficiaryType.isBlank()) {
-            body.put("beneficiaryType", beneficiaryType);
+            if (!"1".equals(beneficiaryType) && !"2".equals(beneficiaryType)) {
+                throw new IllegalArgumentException("beneficiaryType 应为 1 或 2");
+            }
+            body.put("beneficiaryType", Integer.parseInt(beneficiaryType));
         }
         return post(OpenApiPaths.BENEFICIARIES_QUERY, JsonParam.of(body));
     }

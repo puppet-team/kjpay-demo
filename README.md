@@ -1,5 +1,7 @@
 # kjpay-demo · 商户侧联调 SDK / Demo
 
+[全球付款联调指南](docs/openapi-examples.md)覆盖 10 个商户接口，提供 Java、Go、Python、PHP 的运行命令、收款人模板和本地模拟网关测试。
+
 演示商户如何调用 **kjpay-gateway-api**（信封加解密）及 **全球付款 OpenAPI**。只做联调演示，不被业务服务依赖。
 
 ```

@@ -4,3 +4,5 @@ target/
 *.iml
 .vscode/
 /kjpay-demo-java/src/main/resources/cert/*private*.pem
+/tests/__pycache__/
+/.pytest_cache/

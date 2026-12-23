@@ -9,13 +9,13 @@ use Kjpay\Demo\Config\DemoConfig;
 use Kjpay\Demo\OpenApi\Client;
 use Kjpay\Demo\Transport\GatewayClient;
 
-if ($argc < 3) {
-    fwrite(STDERR, "用法: payout_quote.php <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]\n");
+if ($argc < 2 || $argc > 4) {
+    fwrite(STDERR, "用法: payout_quote.php <beneficiaryId> [amount] [buyCurrency]\n");
     exit(2);
 }
 
-$amount = $argv[3] ?? '100.00';
-$buyCurrency = $argv[4] ?? 'USD';
+$amount = $argv[2] ?? '100.00';
+$buyCurrency = $argv[3] ?? 'USD';
 
 try {
     $config = DemoConfig::load();
@@ -24,9 +24,7 @@ try {
         'amount' => $amount,
         'buyCurrency' => $buyCurrency,
         'beneficiaryId' => $argv[1],
-        'bankAccountNumber' => $argv[2],
         'fxMode' => 'DESTINATION_AMOUNT',
-        'chargeType' => 'ours',
     ]), PHP_EOL;
 } catch (Throwable $e) {
     fwrite(STDERR, 'OpenAPI 出款询价失败: ' . $e->getMessage() . PHP_EOL);

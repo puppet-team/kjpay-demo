@@ -10,17 +10,17 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 3 {
-		fmt.Fprintln(os.Stderr, "用法: payout_quote <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]")
+	if len(os.Args) < 2 || len(os.Args) > 4 {
+		fmt.Fprintln(os.Stderr, "用法: payout_quote <beneficiaryId> [amount] [buyCurrency]")
 		os.Exit(2)
 	}
 	amount := "100.00"
 	buyCurrency := "USD"
-	if len(os.Args) > 3 {
-		amount = os.Args[3]
+	if len(os.Args) > 2 {
+		amount = os.Args[2]
 	}
-	if len(os.Args) > 4 {
-		buyCurrency = os.Args[4]
+	if len(os.Args) > 3 {
+		buyCurrency = os.Args[3]
 	}
 	cfg, err := config.Load()
 	if err != nil {
@@ -32,12 +32,10 @@ func main() {
 	}
 	client := openapi.NewClient(transport.NewGatewayClient(cfg.GatewayURL, crypto, cfg.ConnectTimeout, cfg.ReadTimeout))
 	out, err := client.PayoutsQuote(map[string]interface{}{
-		"amount":            amount,
-		"buyCurrency":       buyCurrency,
-		"beneficiaryId":     os.Args[1],
-		"bankAccountNumber": os.Args[2],
-		"fxMode":            "DESTINATION_AMOUNT",
-		"chargeType":        "ours",
+		"amount":        amount,
+		"buyCurrency":   buyCurrency,
+		"beneficiaryId": os.Args[1],
+		"fxMode":        "DESTINATION_AMOUNT",
 	})
 	if err != nil {
 		fatal(err)

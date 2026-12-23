@@ -1,48 +1,34 @@
 package com.kjpay.demo.main.openapi;
 
-import com.kjpay.demo.config.DemoConfig;
-import com.kjpay.demo.method.openapi.OpenApiClient;
-import com.kjpay.demo.transport.GatewayClient;
-
 import java.math.BigDecimal;
 import java.util.LinkedHashMap;
 import java.util.Map;
-import java.util.UUID;
 
-/**
- * 启动类：OpenAPI 出款下单（可省略 displayedFeeAmount，由服务端重算）。
- * <pre>java -cp jar ...OpenApiPayoutCreateMain &lt;beneficiaryId&gt; &lt;bankAccountNumber&gt; [amount] [buyCurrency]</pre>
- */
+/** 提交全球付款订单。请先核对测试环境、收款人、账号和金额，提交可能冻结资金。 */
 public final class OpenApiPayoutCreateMain {
 
-    public static void main(String[] args) {
-        if (args.length < 2) {
-            System.err.println("用法: OpenApiPayoutCreateMain <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]");
-            System.exit(2);
-        }
-        String beneficiaryId = args[0];
-        String bankAccountNumber = args[1];
-        BigDecimal amount = args.length > 2 ? new BigDecimal(args[2]) : new BigDecimal("100.00");
-        String buyCurrency = args.length > 3 ? args[3] : "USD";
-        try {
-            DemoConfig config = DemoConfig.load();
-            GatewayClient client = new GatewayClient(config, config.newCrypto());
-            Map<String, Object> req = new LinkedHashMap<>();
-            req.put("amount", amount);
-            req.put("buyCurrency", buyCurrency);
-            req.put("beneficiaryId", beneficiaryId);
-            req.put("bankAccountNumber", bankAccountNumber);
-            req.put("reason", "COMPUTER_SERVICES");
-            req.put("idempotencyKey", "demo-" + UUID.randomUUID().toString().replace("-", ""));
-            req.put("fxMode", "DESTINATION_AMOUNT");
-            req.put("chargeType", "ours");
-            System.out.println(new OpenApiClient(client).payoutsCreate(req));
-        } catch (Exception e) {
-            System.err.println("OpenAPI 出款下单失败: " + e.getMessage());
-            System.exit(1);
-        }
+    public static void main(String[] ignored) {
+        // 同一笔付款超时重试时，原样复用幂等键和业务参数。新订单必须换新键。
+        String idempotencyKey = "demo-test";
+        Map<String, Object> request = new LinkedHashMap<>();
+        request.put("beneficiaryId", "B1");               // 已审核通过的收款人 sid
+        request.put("amount", new BigDecimal("12.34"));   // 交易金额，最多两位小数
+        request.put("buyCurrency", "USD");                // 收款币种，三位大写代码
+        request.put("fxMode", "DESTINATION_AMOUNT");      // 按到账金额计价，按扣款金额计价时填 SOURCE_AMOUNT
+        // request.put("sellCurrency", "USD");            // 可选，指定扣款币种
+        request.put("bankAccountNumber", "0012345678");   // 收款人的完整银行账号，保留前导零
+        request.put("reason", "COMPUTER_SERVICES");       // 付款用途，按银行支持的枚举填写
+        request.put("chargeType", "ours");               // ours 付款方承担费用，shared 双方分担
+        request.put("idempotencyKey", idempotencyKey);    // 商户幂等键，最多 80 个字符
+
+        // 以下字段按业务需要填写。未传 displayedFeeAmount 时由服务端重新计费。
+        // request.put("displayedFeeAmount", new BigDecimal("0.50")); // 询价返回的 feeAmount
+        // request.put("tradePic", "proof.pdf");          // 文件上传返回的 data.fileName
+        // request.put("feeAccountId", "A1");             // 同币种有多个账户时指定扣款账户
+
+        System.err.println("idempotencyKey=" + idempotencyKey);
+        DemoSupport.run(() -> DemoSupport.client().payoutsCreate(request));
     }
 
-    private OpenApiPayoutCreateMain() {
-    }
+    private OpenApiPayoutCreateMain() {}
 }

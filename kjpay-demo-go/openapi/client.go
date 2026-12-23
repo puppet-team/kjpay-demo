@@ -1,6 +1,9 @@
 package openapi
 
 import (
+	"fmt"
+	"strconv"
+
 	"github.com/puppet-team/kjpay-demo/kjpay-demo-go/crypto"
 	"github.com/puppet-team/kjpay-demo/kjpay-demo-go/transport"
 )
@@ -67,7 +70,10 @@ func (c *Client) BeneficiariesQueryPage(page, size int, beneficiaryType string) 
 		"size": size,
 	}
 	if beneficiaryType != "" {
-		fields["beneficiaryType"] = beneficiaryType
+		if beneficiaryType != "1" && beneficiaryType != "2" {
+			return "", fmt.Errorf("beneficiaryType 应为 1 或 2")
+		}
+		fields["beneficiaryType"], _ = strconv.Atoi(beneficiaryType)
 	}
 	return c.post(BeneficiariesQuery, fields)
 }

@@ -1,0 +1,21 @@
+{
+  "beneficiaryType": 1,
+  "beneficiaryEntityType": "company",
+  "currency": "USD",
+  "beneficiaryCountry": "US",
+  "bankCountry": "US",
+  "name": "DEMO TRADING",
+  "nameEn": "DEMO TRADING LTD",
+  "industry": "TECHNOLOGY",
+  "bankName": "Test Bank",
+  "bankAccountHolderName": "DEMO TRADING LTD",
+  "expectedMonthlyActivityValue": 1000,
+  "expectedMonthlyActivityVolume": 10,
+  "beneficiaryStateOrProvince": "CA",
+  "beneficiaryCity": "Los Angeles",
+  "beneficiaryPostcode": "90001",
+  "bankDetails": [
+    { "fieldName": "acct_number", "fieldValue": "0012345678", "paymentType": "regular" },
+    { "fieldName": "bank_code", "fieldValue": "ABC123", "paymentType": "regular", "routingCode": "" }
+  ]
+}

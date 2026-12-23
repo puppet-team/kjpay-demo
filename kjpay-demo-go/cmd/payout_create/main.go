@@ -12,7 +12,7 @@ import (
 )
 
 func main() {
-	if len(os.Args) < 3 {
+	if len(os.Args) < 3 || len(os.Args) > 5 {
 		fmt.Fprintln(os.Stderr, "用法: payout_create <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]")
 		os.Exit(2)
 	}
@@ -33,13 +33,20 @@ func main() {
 		fatal(err)
 	}
 	client := openapi.NewClient(transport.NewGatewayClient(cfg.GatewayURL, crypto, cfg.ConnectTimeout, cfg.ReadTimeout))
+	key := os.Getenv("KJPAY_IDEMPOTENCY_KEY")
+	if key == "" {
+		key = "demo-" + randomHex(16)
+	}
+	fmt.Fprintln(os.Stderr, "idempotencyKey="+key)
 	out, err := client.PayoutsCreate(map[string]interface{}{
 		"amount":            amount,
 		"buyCurrency":       buyCurrency,
 		"beneficiaryId":     os.Args[1],
 		"bankAccountNumber": os.Args[2],
 		"reason":            "COMPUTER_SERVICES",
-		"idempotencyKey":    "demo-" + randomHex(16),
+		"idempotencyKey":    key,
+		"tradePic":          os.Getenv("KJPAY_TRADE_PIC"),
+		"feeAccountId":      os.Getenv("KJPAY_FEE_ACCOUNT_ID"),
 		"fxMode":            "DESTINATION_AMOUNT",
 		"chargeType":        "ours",
 	})

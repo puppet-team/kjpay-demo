@@ -19,6 +19,11 @@ final class OpenApiOfflineTest extends TestCase
         self::assertSame('/api/rsa/openapi/v1/files/upload', Paths::FILES_UPLOAD);
     }
 
+    public function testEmptyAccountRequestIsAnObject(): void
+    {
+        self::assertSame('{}', JsonParam::empty()->plainJson());
+    }
+
     public function testJsonParamDropsEmpty(): void
     {
         $json = JsonParam::of([

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import os
 import sys
 import uuid
 
@@ -12,7 +13,7 @@ from kjpay_demo.transport.gateway_client import GatewayClient
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 3:
+    if not 3 <= len(argv) <= 5:
         print(
             "用法: payout_create.py <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]",
             file=sys.stderr,
@@ -29,10 +30,13 @@ def main(argv: list[str]) -> int:
             "beneficiaryId": argv[1],
             "bankAccountNumber": argv[2],
             "reason": "COMPUTER_SERVICES",
-            "idempotencyKey": f"demo-{uuid.uuid4().hex}",
+            "idempotencyKey": os.getenv("KJPAY_IDEMPOTENCY_KEY") or f"demo-{uuid.uuid4().hex}",
+            "tradePic": os.getenv("KJPAY_TRADE_PIC"),
+            "feeAccountId": os.getenv("KJPAY_FEE_ACCOUNT_ID"),
             "fxMode": "DESTINATION_AMOUNT",
             "chargeType": "ours",
         }
+        print(f"idempotencyKey={req['idempotencyKey']}", file=sys.stderr)
         print(OpenApiClient(gw).payouts_create(req))
         gw.close()
         return 0

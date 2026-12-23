@@ -54,7 +54,9 @@ class OpenApiClient:
     ) -> str:
         body: dict[str, Any] = {"page": page, "size": size}
         if beneficiary_type:
-            body["beneficiaryType"] = beneficiary_type
+            if beneficiary_type not in ("1", "2"):
+                raise ValueError("beneficiaryType 应为 1 或 2")
+            body["beneficiaryType"] = int(beneficiary_type)
         return self.post(OpenApiPaths.BENEFICIARIES_QUERY, JsonParam.of(body))
 
     def beneficiaries_update(self, sid: str, profile: Mapping[str, Any]) -> str:

@@ -1,5 +1,7 @@
 # 商户 OpenAPI（全球付款）SDK 契约
 
+[全球付款联调指南](openapi-examples.md)覆盖 10 个商户接口，提供 Java、Go、Python、PHP 的运行命令、收款人模板和本地模拟网关测试。
+
 商户经 **kjpay-gateway-api** 调用，路径前缀决定算法：
 
 | 前缀 | signType | encryptType |

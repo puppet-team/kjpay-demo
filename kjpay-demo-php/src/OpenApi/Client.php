@@ -62,7 +62,10 @@ final class Client
     {
         $body = ['page' => $page, 'size' => $size];
         if ($beneficiaryType !== null && $beneficiaryType !== '') {
-            $body['beneficiaryType'] = $beneficiaryType;
+            if (!in_array($beneficiaryType, ['1', '2'], true)) {
+                throw new \InvalidArgumentException('beneficiaryType 应为 1 或 2');
+            }
+            $body['beneficiaryType'] = (int) $beneficiaryType;
         }
 
         return $this->post(Paths::BENEFICIARIES_QUERY, JsonParam::of($body));

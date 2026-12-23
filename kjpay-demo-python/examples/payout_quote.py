@@ -11,14 +11,14 @@ from kjpay_demo.transport.gateway_client import GatewayClient
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) < 3:
+    if not 2 <= len(argv) <= 4:
         print(
-            "用法: payout_quote.py <beneficiaryId> <bankAccountNumber> [amount] [buyCurrency]",
+            "用法: payout_quote.py <beneficiaryId> [amount] [buyCurrency]",
             file=sys.stderr,
         )
         return 2
-    amount = argv[3] if len(argv) > 3 else "100.00"
-    buy_currency = argv[4] if len(argv) > 4 else "USD"
+    amount = argv[2] if len(argv) > 2 else "100.00"
+    buy_currency = argv[3] if len(argv) > 3 else "USD"
     try:
         config = DemoConfig.load()
         gw = GatewayClient(config, config.new_crypto())
@@ -26,9 +26,7 @@ def main(argv: list[str]) -> int:
             "amount": amount,
             "buyCurrency": buy_currency,
             "beneficiaryId": argv[1],
-            "bankAccountNumber": argv[2],
             "fxMode": "DESTINATION_AMOUNT",
-            "chargeType": "ours",
         }
         print(OpenApiClient(gw).payouts_quote(req))
         gw.close()
