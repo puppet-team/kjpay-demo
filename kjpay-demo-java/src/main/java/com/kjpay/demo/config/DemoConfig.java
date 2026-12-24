@@ -15,7 +15,7 @@ import java.util.Properties;
  * 联调配置装载（配置模块）。
  *
  * <p>取值优先级：环境变量 &gt; 配置文件 &gt; 内置默认。配置文件默认读 classpath 下的
- * {@code kjpay-demo.properties}，证书随该文件一起放在 resources 目录（{@code cert/} 子目录）；
+ * {@code kjpay-demo.properties}，平台公钥在 resources 目录，商户私钥默认按商户号从用户目录读取。
  * 也可用 {@code -Dkjpay.demo.config=/path/to/kjpay-demo.properties} 指向工程外的配置文件。</p>
  *
  * <p>正式商户接入时只需覆盖商户号与两个密钥位置，不需要改代码。</p>
@@ -78,7 +78,12 @@ public final class DemoConfig {
 
     /** 商户私钥位置：请求加签、解响应信封。 */
     public String merchantPrivateKeyPem() {
-        return value("kjpay.cert.merchant-private-key", "cert/merchant-rsa-private.pem", "KJPAY_MERCHANT_PRIVATE_PEM");
+        String configured = value("kjpay.cert.merchant-private-key", null, "KJPAY_MERCHANT_PRIVATE_PEM");
+        if (configured != null) {
+            return configured;
+        }
+        return Path.of(System.getProperty("user.home"), ".kjpay", "kjpay-demo-java",
+                merchantNo(), "merchant-rsa-private.pem").toString();
     }
 
     public Duration connectTimeout() {

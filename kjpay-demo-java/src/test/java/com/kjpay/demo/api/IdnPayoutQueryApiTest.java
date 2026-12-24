@@ -3,7 +3,6 @@ package com.kjpay.demo.api;
 import com.kjpay.demo.config.DemoConfig;
 import com.kjpay.demo.method.IdnPayoutQueryApi;
 import com.kjpay.demo.transport.GatewayClient;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -16,14 +15,6 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
  */
 class IdnPayoutQueryApiTest {
 
-    private static GatewayClient client;
-
-    @BeforeAll
-    static void setUp() throws Exception {
-        DemoConfig config = DemoConfig.load();
-        client = new GatewayClient(config, config.newCrypto());
-    }
-
     @Test
     void payoutQueryPathIsUnderRsaPrefix() {
         assertEquals("/api/rsa/idn/payout/query", IdnPayoutQueryApi.PATH);
@@ -32,6 +23,8 @@ class IdnPayoutQueryApiTest {
     @Test
     @EnabledIfSystemProperty(named = "enableGateway", matches = "true")
     void payoutQueryThroughGateway() throws Exception {
+        DemoConfig config = DemoConfig.load();
+        GatewayClient client = new GatewayClient(config, config.newCrypto());
         String orderNo = System.getProperty("merchantOrderNo");
         assertFalse(orderNo == null || orderNo.isBlank(), "联调用例需要 -DmerchantOrderNo=<订单号>");
         System.out.println("代付查单结果 " + orderNo + ": " + new IdnPayoutQueryApi(client).execute(orderNo));

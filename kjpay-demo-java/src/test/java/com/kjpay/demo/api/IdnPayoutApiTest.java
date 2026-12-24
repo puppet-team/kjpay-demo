@@ -4,7 +4,6 @@ import com.kjpay.demo.config.DemoConfig;
 import com.kjpay.demo.method.IdnPayoutApi;
 import com.kjpay.demo.param.IdnPayoutParam;
 import com.kjpay.demo.transport.GatewayClient;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 
@@ -20,14 +19,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * 联调用例会在测试环境真实冻结本金与手续费，仅在明确需要时打开。
  */
 class IdnPayoutApiTest {
-
-    private static GatewayClient client;
-
-    @BeforeAll
-    static void setUp() throws Exception {
-        DemoConfig config = DemoConfig.load();
-        client = new GatewayClient(config, config.newCrypto());
-    }
 
     @Test
     void bcaPayoutPlainMatchesOpenApi() throws Exception {
@@ -63,6 +54,8 @@ class IdnPayoutApiTest {
     @Test
     @EnabledIfSystemProperty(named = "enableGateway", matches = "true")
     void payoutOrderThroughGateway() throws Exception {
+        DemoConfig config = DemoConfig.load();
+        GatewayClient client = new GatewayClient(config, config.newCrypto());
         String orderNo = System.getProperty("merchantOrderNo", "P" + System.currentTimeMillis());
         String bizJson = new IdnPayoutApi(client).executeBca(orderNo);
         System.out.println("代付下单结果 " + orderNo + ": " + bizJson);
