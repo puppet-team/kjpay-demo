@@ -3,7 +3,7 @@ package com.kjpay.demo.logging;
 import ch.qos.logback.classic.pattern.MDCConverter;
 import ch.qos.logback.classic.spi.ILoggingEvent;
 
-/** 为 tid 保留固定占位符，其他 MDC 字段沿用 Logback 的默认值解析。 */
+/** 从日志事件快照读取 tid，异步落盘时不依赖写盘线程的 MDC。 */
 public class LogbackMDCPatternConverter extends MDCConverter {
 
     private static final String CONVERT_KEY = "tid";
@@ -14,6 +14,7 @@ public class LogbackMDCPatternConverter extends MDCConverter {
     }
 
     public String convertTID(ILoggingEvent event) {
-        return "N/A";
+        String tid = super.convert(event);
+        return tid == null || tid.isBlank() ? "N/A" : tid;
     }
 }

@@ -2,9 +2,11 @@ package com.kjpay.demo.transport;
 
 import com.kjpay.demo.config.DemoConfig;
 import com.kjpay.demo.crypto.EnvelopeCrypto;
+import com.kjpay.demo.logging.Tid;
 import com.kjpay.demo.param.BizParam;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.slf4j.MDC;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -47,9 +49,17 @@ public final class GatewayClient {
      * @return 解密后的业务 JSON；网关返回非信封报文时原样透出
      */
     public String call(String path, String plainJson) throws Exception {
+        String tid = Tid.resolve(MDC.get(Tid.KEY));
+        try (Tid ignored = Tid.open(tid)) {
+            return send(path, plainJson, tid);
+        }
+    }
+
+    private String send(String path, String plainJson, String tid) throws Exception {
         String body = EnvelopeCrypto.toJson(crypto.seal(plainJson));
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .timeout(readTimeout)
+                .header(Tid.HEADER, tid)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
