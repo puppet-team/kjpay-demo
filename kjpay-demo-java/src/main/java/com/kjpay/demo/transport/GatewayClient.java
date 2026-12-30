@@ -3,6 +3,8 @@ package com.kjpay.demo.transport;
 import com.kjpay.demo.config.DemoConfig;
 import com.kjpay.demo.crypto.EnvelopeCrypto;
 import com.kjpay.demo.param.BizParam;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 import java.net.URI;
 import java.net.http.HttpClient;
@@ -16,6 +18,8 @@ import java.nio.charset.StandardCharsets;
  * <p>本类只关心传输与报文往来，不感知具体接口；接口的路径与参数由 method 包给出。</p>
  */
 public final class GatewayClient {
+
+    private static final Logger LOG = LoggerFactory.getLogger(GatewayClient.class);
 
     private final String baseUrl;
     private final EnvelopeCrypto crypto;
@@ -44,17 +48,15 @@ public final class GatewayClient {
      */
     public String call(String path, String plainJson) throws Exception {
         String body = EnvelopeCrypto.toJson(crypto.seal(plainJson));
-        System.out.println("--> POST " + baseUrl + path);
-        System.out.println("    信封: " + abbreviate(body));
-
         HttpRequest request = HttpRequest.newBuilder(URI.create(baseUrl + path))
                 .timeout(readTimeout)
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(body, StandardCharsets.UTF_8))
                 .build();
 
+        LOG.info("--> POST {}", request.uri().getRawPath());
         HttpResponse<String> response = http.send(request, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
-        System.out.println("<-- HTTP " + response.statusCode());
+        LOG.info("<-- HTTP {}", response.statusCode());
         if (response.statusCode() != 200) {
             return response.body();
         }
@@ -63,9 +65,5 @@ public final class GatewayClient {
 
     public String baseUrl() {
         return baseUrl;
-    }
-
-    private static String abbreviate(String json) {
-        return json.length() <= 400 ? json : json.substring(0, 400) + "...(" + json.length() + " chars)";
     }
 }

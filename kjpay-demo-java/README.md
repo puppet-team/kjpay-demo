@@ -7,6 +7,13 @@
 加解密逻辑与网关 `RsaAesCryptoStrategy`（`AesUtil` / `RsaUtil` / `SignUtil`）及
 [apifox-envelope.js](../../kjpay-gateway-api/doc/apifox/apifox-envelope.js) 逐字节对齐。
 
+## 运行日志
+
+HTTP 请求路径和响应状态写入标准错误与主日志，命令行结果仍使用标准输出。日志不记录信封和业务正文。
+主日志的 `%ip` 读取本机地址，解析失败时使用 `127.0.0.1`。`%X{tid}` 固定输出 `N/A`，其他 MDC 字段按原值输出。
+`LOG_PATH` 默认 `../logs`，`APPID` 默认 `kjpay-demo-java`，`LOGLEVEL` 默认 `INFO`。
+主日志为 `${APPID}.log`，仅 `MONLOGGER` 写入 `${APPID}-monitor.log`。两者按日压缩到 `backup/`，保留 30 天。
+
 ## 包结构（按职责分包）
 
 ```

@@ -1,0 +1,88 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- 单文件 JAR 内的 XML 无法热加载，关闭扫描以免状态警告混入命令行 JSON。 -->
+<configuration scan="false" debug="false">
+    <!-- 使用原生属性，确保外置 XML 重新加载时也能解析。 -->
+    <property name="APPID" value="${app.id:-${APPID:-${SPRING_APPLICATION_NAME:-kjpay-demo-java}}}"/>
+    <property name="LOGLEVEL" value="${log.level:-${LOGLEVEL:-INFO}}"/>
+    <property name="LOG_DIR" value="${LOG_PATH:-../logs}"/>
+    <contextName>${APPID}</contextName>
+    <conversionRule conversionWord="ip" class="com.kjpay.demo.logging.IpConverter"/>
+    <conversionRule conversionWord="X"
+                    class="com.kjpay.demo.logging.LogbackMDCPatternConverter"/>
+    <property name="LOG_PATTERN"
+              value="[%d{yyyy-MM-dd HH:mm:ss.SSS}] [%contextName] [%X{tid}] [%ip] [%logger{36}] [%-5level] [%thread] [%class{36}:%line] [%X{pid}] [%X{sid}] #%msg#%n"/>
+
+    <!-- 短命令退出时等待异步文件队列写完。 -->
+    <shutdownHook/>
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <!-- 标准输出留给命令行返回的 JSON。 -->
+        <target>System.err</target>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="SYSFILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${APPID}.log</file>
+        <append>true</append>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/backup/${APPID}-%d{yyyy-MM-dd}.zip</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>${LOG_PATTERN}</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="MONLOGGER" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/${APPID}-monitor.log</file>
+        <append>true</append>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/backup/${APPID}.log.%d{yyyy-MM-dd}-monitor.zip</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder>
+            <charset>UTF-8</charset>
+            <pattern>%msg%n</pattern>
+        </encoder>
+    </appender>
+
+    <appender name="ASYNC_SYSFILE" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>20</discardingThreshold>
+        <queueSize>2000</queueSize>
+        <includeCallerData>true</includeCallerData>
+        <appender-ref ref="SYSFILE"/>
+    </appender>
+
+    <appender name="ASYNC_MONLOGGER" class="ch.qos.logback.classic.AsyncAppender">
+        <discardingThreshold>20</discardingThreshold>
+        <queueSize>2000</queueSize>
+        <includeCallerData>true</includeCallerData>
+        <appender-ref ref="MONLOGGER"/>
+    </appender>
+
+    <!-- 命名日志继承根级别，关闭向上转发以免重复输出。 -->
+    <logger name="SYSLOGGER" additivity="false">
+        <appender-ref ref="ASYNC_SYSFILE"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+    <logger name="BASELOGGER" additivity="false">
+        <appender-ref ref="ASYNC_SYSFILE"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+    <logger name="BUSILOGGER" additivity="false">
+        <appender-ref ref="ASYNC_SYSFILE"/>
+        <appender-ref ref="STDOUT"/>
+    </logger>
+    <logger name="MONLOGGER" additivity="false">
+        <appender-ref ref="ASYNC_MONLOGGER"/>
+    </logger>
+
+    <root level="${LOGLEVEL}">
+        <appender-ref ref="ASYNC_SYSFILE"/>
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
